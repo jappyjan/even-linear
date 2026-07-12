@@ -1,0 +1,21 @@
+{
+  "package_id": "de.janjaap.agentlens",
+  "edition": "202601",
+  "name": "AgentLens",
+  "version": "0.1.0",
+  "min_app_version": "2.0.0",
+  "min_sdk_version": "0.0.10",
+  "entrypoint": "index.html",
+  "permissions": [
+    {
+      "name": "network",
+      "desc": "Reads and updates your Linear issues and agent sessions, and streams microphone audio to Deepgram for voice dictation.",
+      "whitelist": ["https://api.linear.app", "https://api.deepgram.com", "wss://api.deepgram.com"]
+    },
+    {
+      "name": "g2-microphone",
+      "desc": "Captures your voice on the glasses to dictate replies to Linear agents."
+    }
+  ],
+  "supported_languages": ["en"]
+}
