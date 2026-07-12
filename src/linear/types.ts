@@ -38,6 +38,27 @@ export interface IssueSummary {
   team: { id: string; key: string }
 }
 
+export interface ViewSummary {
+  id: string
+  name: string
+  icon: string | null
+  color: string | null
+  updatedAt: string
+}
+
+export interface ProjectSummary {
+  id: string
+  name: string
+  state: string
+  updatedAt: string
+}
+
+/** Starred views/projects from the `favorites` query, for sidebar-style ordering. */
+export interface FavoriteRefs {
+  viewIds: Set<string>
+  projectIds: Set<string>
+}
+
 export interface AgentSessionSummary {
   id: string
   status: AgentSessionStatus
