@@ -37,13 +37,79 @@ const SESSION_FIELDS = /* GraphQL */ `
   comment { id }
 `
 
+const ISSUE_SUMMARY_FIELDS = /* GraphQL */ `
+  id identifier title updatedAt
+  state { id name type }
+  team { id key }
+`
+
 export const MY_ISSUES = /* GraphQL */ `
   query MyIssues($filter: IssueFilter) {
     issues(first: 30, orderBy: updatedAt, filter: $filter) {
+      nodes { ${ISSUE_SUMMARY_FIELDS} }
+    }
+  }
+`
+
+export const CUSTOM_VIEWS = /* GraphQL */ `
+  query CustomViews {
+    customViews(first: 50) {
+      nodes { id name icon color updatedAt }
+    }
+  }
+`
+
+/**
+ * Primary path for view issues. CustomView.issues resolves the view's stored
+ * filter server-side. If this field is ever rejected (schema drift / plan
+ * gating), api.ts falls back to CUSTOM_VIEW_FILTER + MY_ISSUES with the
+ * view's raw filterData.
+ */
+export const CUSTOM_VIEW_ISSUES = /* GraphQL */ `
+  query CustomViewIssues($id: String!) {
+    customView(id: $id) {
+      id
+      issues(first: 30) {
+        nodes { ${ISSUE_SUMMARY_FIELDS} }
+      }
+    }
+  }
+`
+
+/** Fallback: a view's raw filter, IssueFilter-compatible JSON. */
+export const CUSTOM_VIEW_FILTER = /* GraphQL */ `
+  query CustomViewFilter($id: String!) {
+    customView(id: $id) { id filterData }
+  }
+`
+
+export const PROJECTS = /* GraphQL */ `
+  query Projects {
+    projects(first: 50) {
+      nodes { id name state updatedAt }
+    }
+  }
+`
+
+export const PROJECT_ISSUES = /* GraphQL */ `
+  query ProjectIssues($id: String!, $filter: IssueFilter) {
+    project(id: $id) {
+      id
+      issues(first: 30, orderBy: updatedAt, filter: $filter) {
+        nodes { ${ISSUE_SUMMARY_FIELDS} }
+      }
+    }
+  }
+`
+
+export const FAVORITES = /* GraphQL */ `
+  query Favorites {
+    favorites(first: 100) {
       nodes {
-        id identifier title updatedAt
-        state { id name type }
-        team { id key }
+        id
+        type
+        customView { id }
+        project { id }
       }
     }
   }

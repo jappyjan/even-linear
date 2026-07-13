@@ -1,4 +1,5 @@
-// Issue screen: header with identifier/state/title, then an action list.
+// Issue screen: header with identifier/state/title, then the issue's agent
+// chats latest-first, then "new session" and a More… actions submenu.
 // Agent sessions on the issue are discovered via its root comments
 // (Issue.agentSessions is [Internal]; Comment.agentSession is public).
 
@@ -8,13 +9,12 @@ import type { AgentSessionSummary, IssueDetail } from '../../linear/types'
 import { scheduler } from '../../poll/scheduler'
 import { router } from '../router'
 import { oneLine, truncate } from '../../util/text'
+import { timeAgo } from '../../util/time'
 import { createMenuScreen } from './menuScreen'
 import type { Screen } from './types'
 import { createThreadViewScreen } from './threadView'
-import { createTextPagesScreen } from './textPages'
-import { createStatusChangeScreen } from './statusChange'
 import { createDelegateScreen } from './delegate'
-import { createDictationScreen } from './dictation'
+import { createIssueActionsScreen } from './issueActions'
 
 export function sessionGlyph(status: AgentSessionSummary['status']): string {
   switch (status) {
@@ -48,7 +48,7 @@ interface Row {
   action: () => void | Promise<void>
 }
 
-export function createIssueDetailScreen(params: Record<string, unknown>): Screen {
+export function createIssueChatsScreen(params: Record<string, unknown>): Screen {
   const issueId = String(params.issueId ?? '')
   let issue: IssueDetail | null = state.issueDetails.get(issueId) ?? null
 
@@ -58,8 +58,17 @@ export function createIssueDetailScreen(params: Record<string, unknown>): Screen
     for (const s of sessionsOf(issue)) {
       const agent = s.appUser.displayName ?? s.appUser.name
       out.push({
-        label: truncate(`${sessionGlyph(s.status)} ${agent}: ${oneLine(s.summary ?? s.status)}`, 62),
+        label: truncate(
+          `${sessionGlyph(s.status)} ${agent}: ${oneLine(s.summary ?? s.status)} ${timeAgo(s.updatedAt)}`,
+          62,
+        ),
         action: () => router.push(createThreadViewScreen({ sessionId: s.id })),
+      })
+    }
+    if (out.length === 0) {
+      out.push({
+        label: '(no agent chats yet)',
+        action: () => {},
       })
     }
     out.push({
@@ -67,32 +76,8 @@ export function createIssueDetailScreen(params: Record<string, unknown>): Screen
       action: () => router.push(createDelegateScreen({ issueId })),
     })
     out.push({
-      label: 'Read description',
-      action: () =>
-        router.push(
-          createTextPagesScreen({
-            title: issue!.identifier,
-            body: issue!.description || '(no description)',
-            screen: 'issueDetail', // back-compat route: reopens issue on restore
-            params: { issueId },
-          }),
-        ),
-    })
-    out.push({
-      label: `Change status  (${issue.state.name})`,
-      action: () =>
-        router.push(createStatusChangeScreen({ issueId, teamId: issue!.team.id })),
-    })
-    out.push({
-      label: 'Add comment (dictate)',
-      action: () =>
-        router.push(
-          createDictationScreen({
-            mode: 'comment',
-            issueId,
-            title: `Comment on ${issue!.identifier}`,
-          }),
-        ),
+      label: 'More…  (description · status · comment)',
+      action: () => router.push(createIssueActionsScreen({ issueId })),
     })
     return out
   }
@@ -126,6 +111,7 @@ export function createIssueDetailScreen(params: Record<string, unknown>): Screen
       scheduler.kick(`issue:${issueId}`)
     },
     onHide: () => scheduler.unregister(`issue:${issueId}`),
+    // Route name stays 'issueDetail' for snapshot back-compat (see main.ts).
     serialize: () => ({ screen: 'issueDetail', params: { issueId } }),
   })
 

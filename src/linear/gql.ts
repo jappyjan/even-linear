@@ -32,10 +32,18 @@ export function setLinearApiKey(key: string): void {
   apiKey = key.trim()
 }
 
+// Dev/simulator convenience (matches ?linearKey= in main.ts): ?gqlUrl=...
+// points the client at a mock GraphQL server. Dev builds only.
+let endpoint = 'https://api.linear.app/graphql'
+if (import.meta.env.DEV && typeof window !== 'undefined') {
+  const override = new URLSearchParams(window.location.search).get('gqlUrl')
+  if (override) endpoint = override
+}
+
 export async function gql<T>(document: string, variables?: Record<string, unknown>): Promise<T> {
   if (!apiKey) throw new LinearError('Linear API key not configured', 'NO_KEY', false)
 
-  const res = await fetch('https://api.linear.app/graphql', {
+  const res = await fetch(endpoint, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

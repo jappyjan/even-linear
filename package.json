@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "pack": "npm run build && evenhub pack app.json dist -o agentlens.ehpk",
     "simulate": "evenhub-simulator http://localhost:5173",
-    "spike": "tsx spikes/linear-mutations.ts"
+    "spike": "tsx spikes/linear-mutations.ts",
+    "spike:views": "tsx spikes/linear-views.ts"
   },
   "dependencies": {
     "@evenrealities/even_hub_sdk": "^0.0.12",

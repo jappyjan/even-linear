@@ -14,12 +14,22 @@ import { scheduler } from './poll/scheduler'
 import { attachUiBridge, renderPage, textBox } from './ui/containers'
 import { registerScreen, router } from './ui/router'
 import { attachMicBridge, feedPcm, abortDictation } from './stt/mic'
-import { createInboxScreen } from './ui/screens/inbox'
-import { createIssueDetailScreen } from './ui/screens/issueDetail'
+import { createHomeScreen } from './ui/screens/home'
+import { createSessionInboxScreen } from './ui/screens/sessionInbox'
+import { createIssueListScreen } from './ui/screens/issueList'
+import { createViewsListScreen } from './ui/screens/viewsList'
+import { createProjectsListScreen } from './ui/screens/projectsList'
+import { createIssueChatsScreen } from './ui/screens/issueChats'
 import { createThreadViewScreen } from './ui/screens/threadView'
 
-registerScreen('inbox', () => createInboxScreen())
-registerScreen('issueDetail', p => createIssueDetailScreen(p))
+registerScreen('home', () => createHomeScreen())
+registerScreen('inbox', () => createSessionInboxScreen())
+registerScreen('issueList', p => createIssueListScreen(p))
+registerScreen('views', () => createViewsListScreen())
+registerScreen('projects', () => createProjectsListScreen())
+// 'issueDetail' is the stable route name for the issue-chats screen (older
+// snapshots and sub-screens serialize to it).
+registerScreen('issueDetail', p => createIssueChatsScreen(p))
 registerScreen('threadView', p => createThreadViewScreen(p))
 
 async function main(): Promise<void> {
@@ -121,7 +131,7 @@ async function main(): Promise<void> {
     })
     .catch(() => {})
 
-  await router.reset([createInboxScreen()])
+  await router.reset([createHomeScreen()])
   scheduler.start()
 
   window.addEventListener('beforeunload', () => {

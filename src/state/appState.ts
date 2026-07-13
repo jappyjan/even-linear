@@ -5,9 +5,12 @@
 import type {
   AgentActivity,
   AgentSessionSummary,
+  FavoriteRefs,
   IssueDetail,
   IssueSummary,
+  ProjectSummary,
   UserRef,
+  ViewSummary,
   WorkflowState,
 } from '../linear/types'
 
@@ -33,7 +36,13 @@ interface AppState {
   issuesFetchedAt: number
   issueDetails: Map<string, IssueDetail>
   threads: Map<string, ThreadCache>
+  allSessions: AgentSessionSummary[]
   awaitingSessions: AgentSessionSummary[]
+  customViews: ViewSummary[]
+  projects: ProjectSummary[]
+  favorites: FavoriteRefs
+  viewIssues: Map<string, IssueSummary[]>
+  projectIssues: Map<string, IssueSummary[]>
   agentUsers: UserRef[]
   teamStates: Map<string, WorkflowState[]>
   pendingSends: PendingSend[]
@@ -45,7 +54,13 @@ export const state: AppState = {
   issuesFetchedAt: 0,
   issueDetails: new Map(),
   threads: new Map(),
+  allSessions: [],
   awaitingSessions: [],
+  customViews: [],
+  projects: [],
+  favorites: { viewIds: new Set(), projectIds: new Set() },
+  viewIssues: new Map(),
+  projectIssues: new Map(),
   agentUsers: [],
   teamStates: new Map(),
   pendingSends: [],
